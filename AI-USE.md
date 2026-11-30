@@ -25,3 +25,13 @@ Course milestone rule: keep a complete log of AI use, in particular for prototyp
 **What was checked and changed.** Reviewed the existing SRS feature list and all fifteen requirement traceability rows. Made feature-to-business-goal links explicit in the Product Functions table and added a business-goal link for every requirement in the Traceability Table. The existing requirement statements, IDs, types, and fit criteria were retained.
 
 **Limitations.** The requirement spreadsheet was not present in the repository, so the check verifies internal consistency against the existing SRS and its stated BG1–BG4 definitions; it does not independently validate the requirements against the spreadsheet or case-study source.
+
+## 30 November 2026 — ChatGPT
+
+**Team member:** Abdallah Mahmoud (16005009)
+
+**Purpose.** Reviewed the prototype documentation against `M1/prototype/app.js`, checked repository documentation for implementation mismatches, and identified inconsistencies between the SRS and prototype behavior.
+
+**What was produced.** A corrected prototype README covering reminder scheduling, booking persistence and same-browser tab synchronization, login timer start point, and five-minute OTP expiry. The root README limitations were also aligned with the prototype behavior. ChatGPT identified SRS statements that do not match the prototype; no SRS text was edited in this final correction pass.
+
+**How it was verified.** The prototype descriptions were compared with the JavaScript implementation. The team must add any other AI interactions not listed here and ensure this log is a complete and accurate record. This entry does not replace disclosure to the instructor about any AI assistance involving SRS work.
