@@ -4,6 +4,8 @@
 
 const PASSWORD = "clinicbook";
 const CHANNELS = ["Email", "SMS", "In-app"];
+const BOOKING_STORAGE_KEY = "clinicbook-demo-bookings-v1";
+const OTP_VALIDITY_MS = 5 * 60 * 1000;
 
 const USERS = [
   { id: "student", name: "Enrolled student", role: "client", roleLabel: "Client", email: "student@uhc.demo", universityId: "S-1001", channel: "Email", initials: "ES" },
@@ -52,13 +54,15 @@ const state = {
   login: emptyLogin(),
   notice: null,
   loginSeconds: null,
+  taskStartedAt: null,
+  reminderTimers: {},
   nextId: 1
 };
 
 const app = document.getElementById("app");
 
 function emptyLogin() {
-  return { email: "", password: "", otp: "", expected: "", startedAt: null, pendingId: null };
+  return { email: "", password: "", otp: "", expected: "", expiresAt: null, startedAt: null, pendingId: null };
 }
 
 function esc(value) {
@@ -152,20 +156,54 @@ function seed() {
   const visibleDay = state.days.includes(todayKey) ? todayKey : state.days[0];
   const seeded = state.slots.find((item) => item.day === visibleDay && item.time === "10:00");
   seeded.clientId = "employee";
+
+  // Keep demo bookings in sync between tabs on the same browser and origin.
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOOKING_STORAGE_KEY) || "null");
+    if (Array.isArray(saved)) {
+      const savedById = new Map(saved.map((item) => [item.id, item.clientId || null]));
+      state.slots.forEach((slot) => {
+        if (savedById.has(slot.id)) slot.clientId = savedById.get(slot.id);
+      });
+    }
+  } catch (error) {
+    console.warn("ClinicBook could not restore demo bookings:", error);
+  }
+
+  state.slots.forEach((slot) => {
+    if (slot.clientId) scheduleReminder(slot, userById(slot.clientId));
+  });
+}
+
+function persistBookings() {
+  try {
+    localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(
+      state.slots.map(({ id, clientId }) => ({ id, clientId }))
+    ));
+  } catch (error) {
+    console.warn("ClinicBook could not save demo bookings:", error);
+  }
 }
 
 function setBanner(title, body) {
   state.notice = { title, body };
 }
 
+function startTaskTimer() {
+  state.taskStartedAt = performance.now();
+}
+
 function go(view) {
   state.view = view;
+  if (view === "slots" || view === "mine") startTaskTimer();
   render();
 }
 
 function signOut() {
   state.userId = null;
   state.login = emptyLogin();
+  state.login.startedAt = performance.now();
+  state.taskStartedAt = null;
   state.loginSeconds = null;
   state.notice = null;
   state.view = "signin";
@@ -206,7 +244,7 @@ function submitPassword() {
   state.failures[email] = 0;
   state.login.pendingId = account.id;
   state.login.expected = String(Math.floor(100000 + Math.random() * 900000));
-  state.login.startedAt = performance.now();
+  state.login.expiresAt = Date.now() + OTP_VALIDITY_MS;
   state.login.otp = "";
   state.view = "otp";
   state.notice = null;
@@ -215,6 +253,13 @@ function submitPassword() {
 
 function submitOtp() {
   readFields();
+  if (!state.login.expiresAt || Date.now() > state.login.expiresAt) {
+    setBanner("This code has expired", "The sign-in code is valid for 5 minutes. Return to sign-in and start again to receive a new code.");
+    state.login = emptyLogin();
+    state.view = "signin";
+    render();
+    return;
+  }
   if (state.login.otp.trim() !== state.login.expected) {
     setBanner("That code does not match the email", "Read the code in the message below and enter it. A new code is sent every time you sign in.");
     render();
@@ -225,6 +270,7 @@ function submitOtp() {
   state.login = emptyLogin();
   const user = currentUser();
   state.view = user.role === "staff" ? "staff" : "slots";
+  if (user.role === "client") startTaskTimer();
   setBanner(
     `Signed in as ${user.roleLabel}`,
     `Identity confirmed with the email code. Sign-in took ${formatSpan(state.loginSeconds)}. The limit is 2 minutes.`
@@ -235,7 +281,6 @@ function submitOtp() {
 function book(slotId) {
   const user = currentUser();
   const slot = slotById(slotId);
-  const started = performance.now();
   if (!user || user.role !== "client" || !slot) return;
   if (myBooking()) {
     setBanner("You can book only one slot per week", `${state.weekLabel}. Cancel your current slot first if you need a different time.`);
@@ -247,21 +292,24 @@ function book(slotId) {
     render();
     return;
   }
+  const started = state.taskStartedAt ?? performance.now();
   slot.clientId = user.id;
+  persistBookings();
   const elapsed = secondsSince(started);
-  const sentAt = performance.now();
+  state.taskStartedAt = null;
+  scheduleReminder(slot, user);
   const body = `Your booking is confirmed: ${slotLabel(slot)}.`;
   state.notices.unshift({
     id: uid("note"),
     userId: user.id,
     channel: user.channel,
     kind: "booking",
+    slotId: slot.id,
     title: "Booking confirmed",
     body,
-    sentSeconds: (performance.now() - sentAt) + elapsed
+    // The local confirmation is created immediately after the booking succeeds.
+    sentSeconds: 0
   });
-  const note = state.notices[0];
-  note.sentSeconds = secondsSince(started);
   state.view = "notices";
   setBanner("Slot booked", `The dashboard now shows this slot as booked. You finished in ${formatSpan(elapsed)}. The limit is 2 minutes. The notification was sent on ${user.channel}.`);
   render();
@@ -271,15 +319,63 @@ function cancel() {
   const user = currentUser();
   const slot = myBooking();
   if (!user || !slot) return;
-  const started = performance.now();
+  const started = state.taskStartedAt ?? performance.now();
+  const reminderTimer = state.reminderTimers[slot.id];
+  if (reminderTimer) {
+    clearTimeout(reminderTimer);
+    delete state.reminderTimers[slot.id];
+  }
   slot.clientId = null;
+  persistBookings();
   const elapsed = secondsSince(started);
+  state.taskStartedAt = null;
   state.view = "slots";
   setBanner(
     "Slot marked free",
     `${slotLabel(slot)} is un-booked on the dashboard. The dashboard updated in ${formatSpan(elapsed)}. The limit is 3 seconds. Cancelling took the same moment, inside the 2-minute limit. You can book only one slot this week, so you may book a different one now.`
   );
   render();
+}
+
+function scheduleReminder(slot, user) {
+  if (!slot || !user || !slot.clientId || slot.clientId !== user.id) return;
+
+  const appointmentAt = new Date(`${slot.day}T${slot.time}:00`);
+  const reminderAt = appointmentAt.getTime() - 15 * 60 * 1000;
+  const delay = reminderAt - Date.now();
+
+  // Do not schedule reminders whose 15-minute send time has already passed.
+  if (!Number.isFinite(delay) || delay <= 0) return;
+
+  // Avoid scheduling more than one timer for the same appointment.
+  if (state.reminderTimers[slot.id]) clearTimeout(state.reminderTimers[slot.id]);
+
+  state.reminderTimers[slot.id] = setTimeout(() => {
+    delete state.reminderTimers[slot.id];
+
+    // The patient may have cancelled or changed the booking before the timer fired.
+    const currentSlot = slotById(slot.id);
+    if (!currentSlot || currentSlot.clientId !== user.id) return;
+
+    const alreadySent = state.notices.some((item) =>
+      item.userId === user.id && item.kind === "fifteen" && item.slotId === slot.id
+    );
+    if (alreadySent) return;
+
+    state.notices.unshift({
+      id: uid("note"),
+      userId: user.id,
+      slotId: slot.id,
+      channel: user.channel,
+      kind: "fifteen",
+      title: "Your session starts in 15 minutes",
+      body: `${slotLabel(currentSlot)}. This reminder is only for your own session.`,
+      sentSeconds: 0
+    });
+
+    // Refresh only when the recipient is currently viewing their notifications.
+    if (state.userId === user.id && state.view === "notices") render();
+  }, delay);
 }
 
 function sendFifteen() {
@@ -340,6 +436,7 @@ document.body.addEventListener("click", (event) => {
     delete state.locked[email];
     state.failures[email] = 0;
     state.view = "signin";
+    state.login.startedAt = performance.now();
     state.notice = null;
     render();
   }
@@ -360,6 +457,32 @@ document.body.addEventListener("input", (event) => {
   if (field.id === "email") state.login.email = field.value;
   if (field.id === "password") state.login.password = field.value;
   if (field.id === "otp") state.login.otp = field.value;
+});
+
+// A cancellation or booking in another tab updates this tab without a reload.
+window.addEventListener("storage", (event) => {
+  if (event.key !== BOOKING_STORAGE_KEY || !event.newValue) return;
+  try {
+    const saved = JSON.parse(event.newValue);
+    if (!Array.isArray(saved)) return;
+    const savedById = new Map(saved.map((item) => [item.id, item.clientId || null]));
+    state.slots.forEach((slot) => {
+      if (savedById.has(slot.id)) {
+        const previousClientId = slot.clientId;
+        slot.clientId = savedById.get(slot.id);
+        if (previousClientId && !slot.clientId && state.reminderTimers[slot.id]) {
+          clearTimeout(state.reminderTimers[slot.id]);
+          delete state.reminderTimers[slot.id];
+        }
+        if (!previousClientId && slot.clientId) {
+          scheduleReminder(slot, userById(slot.clientId));
+        }
+      }
+    });
+    render();
+  } catch (error) {
+    console.warn("ClinicBook could not sync bookings from another tab:", error);
+  }
 });
 
 function chips(ids) {
@@ -416,7 +539,7 @@ function reqbar() {
 }
 
 function footer() {
-  return `<p class="footer-note">Prototype for requirements R01–R15. Email delivery and the 15-minute clock are simulated so the behaviour can be shown without waiting.</p>`;
+  return `<p class="footer-note">Educational prototype for R01–R15. Email/SMS delivery and OTP are simulated; reminders run only while this page is open. Booking sync uses this browser and origin only. Production authentication, server-side authorization, durable storage, and atomic booking require a backend.</p>`;
 }
 
 function shell(body, withIdentity) {
@@ -455,7 +578,7 @@ function otpView() {
   return shell(`
     <section class="panel narrow">
       <h2>Confirm your identity</h2>
-      <p class="muted">A code was sent to ${esc(account.email)}. This happens on every sign-in. The clock for the 2-minute limit is running.</p>
+      <p class="muted">A code was sent to ${esc(account.email)}. This happens on every sign-in. The clock for the 2-minute limit is running. This code expires after 5 minutes.</p>
       <article class="mail">
         <p class="mail-from">From ClinicBook · To ${esc(account.email)}</p>
         <h3>Your sign-in code</h3>
@@ -533,10 +656,10 @@ function mineView() {
         <div><dt>Your booking</dt><dd>${booking ? esc(slotLabel(booking)) : "No slot booked this week"}</dd></div>
       </dl>
       <h3>Preferred notification channel</h3>
-      <p class="muted">After a booking, ClinicBook notifies you on this channel (R03).</p>
+      <p class="muted">After a booking, ClinicBook notifies you on this channel (R03). A reminder is scheduled automatically for 15 minutes before your appointment (R01).</p>
       <div class="filters">${channels}</div>
       <div class="inline-actions" style="margin-top: 16px;">
-        ${booking ? `<button class="btn" type="button" data-action="fifteen">Receive the 15-minute message</button><button class="btn-danger" type="button" data-action="cancel">Cancel my slot</button>` : ""}
+        ${booking ? `<button class="btn" type="button" data-action="fifteen">Test reminder now (demo)</button><button class="btn-danger" type="button" data-action="cancel">Cancel my slot</button>` : ""}
       </div>
     </section>`, true);
 }
@@ -596,5 +719,6 @@ function render() {
   if (active && document.getElementById(active)) document.getElementById(active).focus();
 }
 
+state.login.startedAt = performance.now();
 seed();
 render();
