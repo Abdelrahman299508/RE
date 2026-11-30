@@ -2,7 +2,7 @@
 ## for ClinicBook
 
 **Version 1.0 (draft for Milestone 1)**
-Prepared by: `Abdallah Mahmoud-16005009, Mahmoud Mohamed Sayed-16008447, Steven Elias-7002846, Aly Sadek-10000486, Abdelrahman Hamdy-10005705`
+Prepared by: Abdallah Mahmoud-16005009, Mahmoud Mohamed Sayed-16008447, Steven Elias-7002846, Aly Sadek-10000486, Abdelrahman Hamdy-10005705
 Organization: University Health Center (UHC) project – Requirements Engineering (INCS508)
 Date created: 30 November 2026
 
@@ -25,14 +25,14 @@ Date created: 30 November 2026
 
 | Name | Date | Reason for changes | Version |
 |---|---|---|---|
-| `Abdallah Mahmoud-16005009, Mahmoud Mohamed Sayed-16008447, Steven Elias-7002846, Aly Sadek-10000486, Abdelrahman Hamdy-10005705` | 2026-11-30 | First complete draft: 5 features, 15 requirements | 1.0 |
+| Abdallah Mahmoud-16005009, Mahmoud Mohamed Sayed-16008447, Steven Elias-7002846, Aly Sadek-10000486, Abdelrahman Hamdy-10005705 | 2026-11-30 | First complete draft: 5 features, 15 requirements | 1.0 |
 
 ---
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This SRS specifies the software requirements of **ClinicBook**, release 1.0 (Milestone 1): an online appointment booking system for the University Health Center (UHC). It covers the whole product at requirements level: exactly five features (F1–F5) and fifteen requirements (R01–R15).
+This document describes the requirements for **ClinicBook** release 1.0 (Milestone 1), an online appointment booking system for the University Health Center (UHC). It covers the whole product in five features (F1–F5) and fifteen requirements (R01–R15).
 
 ### 1.2 Document Conventions
 - Every requirement has a unique ID (**R01–R15**), belongs to exactly **one** feature, and is typed **FR** (functional), **NFR** (non-functional) or **C** (constraint).
@@ -52,9 +52,9 @@ This SRS specifies the software requirements of **ClinicBook**, release 1.0 (Mil
 Section 2 gives context, Section 3 the interfaces, Section 4 the features and their requirements, Section 5 cross-cutting quality rules (by reference to the requirements, not repeated), Section 7 links requirements to features, case source and prototype.
 
 ### 1.4 Product Scope
-Today patients can book only by phone in a short morning window or by walking in. This overloads the phone line, ties up reception and leads to many missed appointments. ClinicBook lets students and staff book and cancel appointments themselves, shows reception and clinicians the schedule, reminds patients before their session, and protects patient privacy. It must work together with MediDesk, the UHC's existing system.
+At the moment, patients can only book by walking in or by phoning during a short window in the morning. The phone line is overloaded, reception spends a lot of time on calls, and many appointments are missed. With ClinicBook, students and staff can book and cancel appointments on their own. Reception and clinicians can see the schedule, and patients get a reminder before their session. Patient privacy has to be protected, and the system has to work with MediDesk, which the UHC already uses.
 
-Objectives from the case study: BG1 reduce reception phone-booking time; BG2 reduce missed appointments; BG3 let patients find and book suitable appointments without calling; BG4 protect patient confidentiality at least as well as today. The feature-to-goal mapping is: F1 supports BG2; F2 supports BG1 and BG3; F3 supports BG1 and BG3; F4 supports BG4; F5 supports BG4.
+The case study gives four business goals: BG1 reduce reception phone-booking time; BG2 reduce missed appointments; BG3 let patients find and book suitable appointments without calling; BG4 protect patient confidentiality at least as well as today. F1 supports BG2, F2 and F3 support BG1 and BG3, and F4 and F5 support BG4.
 
 ### 1.5 References
 1. *ClinicBook – Milestone 1 Task Breakdown*, 26 Nov 2026 (course brief).
@@ -68,7 +68,7 @@ Objectives from the case study: BG1 reduce reception phone-booking time; BG2 red
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-ClinicBook is a **new web application** that adds self-service appointment booking alongside the UHC's existing phone and walk-in processes. It is not a replacement for MediDesk; it is expected to work with MediDesk, but the production interface is not yet defined (see 3.3 and Appendix C).
+ClinicBook is a **new web application**. It adds online booking next to the phone and walk-in options the UHC already has. It does not replace MediDesk. The two are expected to work together, but the interface for the real system has not been defined yet (see 3.3 and Appendix C).
 
 ```mermaid
 flowchart LR
@@ -90,9 +90,9 @@ flowchart LR
 | F4 – Own booking information | Patients see only their own data; staff see minimal data | BG4 – protect patient confidentiality | R10, R11, R12 |
 | F5 – Log in based on role | Role-based login with OTP and lock-out help screen | BG4 – protect patient confidentiality | R13, R14, R15 |
 
-**Scope-to-requirement gap:** The case study includes changing appointments in addition to booking and cancelling. The supplied R01–R15 workbook does not define a separate change-appointment requirement, and the current prototype has no dedicated rescheduling flow. The team must decide whether changing means cancelling and booking another slot, or whether an existing requirement should be revised to include an explicit rescheduling acceptance criterion. This gap must be resolved before claiming full case-scope coverage.
+**Open gap:** The case study mentions changing appointments as well as booking and cancelling them. Our R01–R15 sheet has no requirement for this, and the prototype has no rescheduling screen. We still need to decide whether "changing" just means cancelling and booking again, or whether one of the existing requirements should get its own acceptance criterion for rescheduling. Until then we cannot say that we cover the full case scope.
 
-**Ranking** (importance for the business goals): 1) F3 – it is the core service; 2) F5 – nothing is reachable without it and it protects health data; 3) F1 – attacks missed appointments; 4) F2 – reduces reception effort; 5) F4 – privacy view of the data. F3, F5, F1 are *High*; F2, F4 are *Medium*.
+**Ranking** by importance for the business goals: F3 comes first because it is the main service. F5 is second, since nothing can be used without logging in and it protects health data. Then F1 (fewer missed appointments), F2 (less work for reception) and F4 (patients viewing their data). F3, F5 and F1 are *High* priority; F2 and F4 are *Medium*.
 
 ### 2.3 User Classes and Characteristics
 | User class | Description | Importance |
@@ -161,7 +161,7 @@ Types: FR = functional, NFR = non-functional, C = constraint. Source references 
 ### 4.1 F1 – Send notification
 
 #### 4.1.1 Priority and Description
-Informs patients about their booking and reminds them before the session, through the channel they prefer. **Priority: High.** Supports fewer missed appointments.
+Patients are told about their booking and reminded before the session, using the channel they prefer. **Priority: High**, because this should reduce missed appointments.
 
 #### 4.1.2 Stimulus/Response Sequences
 | Stimulus | Response |
@@ -183,7 +183,7 @@ Informs patients about their booking and reminds them before the session, throug
 ### 4.2 F2 – Dashboard of reserved and empty slots
 
 #### 4.2.1 Priority and Description
-A live dashboard of slot states. Patients see which slots are free or booked; staff additionally see who booked. **Priority: Medium.** Relieves the phone line and reception.
+A live dashboard showing which slots are free or booked. Staff can also see who booked each one. **Priority: Medium.** It takes pressure off the phone line and reception.
 
 #### 4.2.2 Stimulus/Response Sequences
 | Stimulus | Response |
@@ -205,7 +205,7 @@ A live dashboard of slot states. Patients see which slots are free or booked; st
 ### 4.3 F3 – Book or cancel a slot
 
 #### 4.3.1 Priority and Description
-Core self-service function: a patient books or cancels an appointment slot. **Priority: High.** Main goal of ClinicBook.
+A patient books or cancels an appointment slot without needing reception. **Priority: High**, as this is the main point of ClinicBook.
 
 #### 4.3.2 Stimulus/Response Sequences
 | Stimulus | Response |
@@ -229,7 +229,7 @@ Core self-service function: a patient books or cancels an appointment slot. **Pr
 ### 4.4 F4 – Own booking information
 
 #### 4.4.1 Priority and Description
-Patients see their own booking and personal data; nobody sees more than necessary. **Priority: Medium.** Protects health-related data.
+Patients can see their own bookings and personal data, and nobody sees more than they need to. **Priority: Medium.** This protects health-related data.
 
 #### 4.4.2 Stimulus/Response Sequences
 | Stimulus | Response |
@@ -279,13 +279,13 @@ Users log in with their university account and a one-time password; the role (pa
 
 ## 5. Nonfunctional Requirements
 
-The nonfunctional and constraint requirements are stated once in Section 4; this section only classifies them.
+The non-functional requirements and constraints are written out in Section 4. Here we only group them, so they are not repeated.
 
 ### 5.1 Performance Requirements
 R02 (notification ≤ 3 s), R04 (dashboard update ≤ 3 s).
 
 ### 5.2 Safety Requirements
-None. ClinicBook is a scheduling tool and does not control medical equipment or give medical advice. Harm from wrong appointments is limited by R07 (one booker per slot).
+None. ClinicBook only handles scheduling. It does not control medical equipment or give medical advice, and R07 (one patient per slot) limits problems caused by wrong bookings.
 
 ### 5.3 Security Requirements
 R11 and R12 (data minimisation by role), R14 (lock after 5 failures), R15 (OTP). Role-based access follows F5. Applicable regulation: GDPR (health data).
@@ -313,16 +313,16 @@ None beyond those above. Internationalization (German/English) and expected usag
 | R01 | F1 – Send notification | FR | BG2 | Case problem statement: missed appointments | My bookings/profile → manual reminder control (simulated; not automatic) |
 | R02 | F1 – Send notification | NFR | BG2 | Case problem statement: missed appointments | Booking confirmation → local notification record / Notifications inbox (simulated) |
 | R03 | F1 – Send notification | FR | BG2 | Case scope: appointment reminders; channel choice is not specified by case | My bookings/profile → notification channel selector |
-| R04 | F2 – Dashboard | NFR | BG1, BG3 | Case problem statement: phone congestion and reception workload; current availability supports self-service | Staff dashboard after cancellation (same-browser local state only) |
+| R04 | F2 – Dashboard | NFR | BG1, BG3 | Case problem statement: phone congestion and reception workload; current availability supports self-service | Staff dashboard after cancellation (open page only; no sync between tabs or users) |
 | R05 | F2 – Dashboard | FR | BG1 | Case scope: reception and clinician schedule views | Staff dashboard (reception demonstration only; no separate clinician account or clinician-specific schedule) |
 | R06 | F2 – Dashboard | FR | BG3 | Case scope: patients view available slots and book without calling | Patient day-slot view |
-| R07 | F3 – Book or cancel | FR | BG3 | Case scope: appointment booking; one-booker rule is a project rule | Patient day-slot view → book action |
-| R08 | F3 – Book or cancel | NFR | BG3 | Case goal: self-service booking without calling | Patient day-slot view → booking/cancellation action and local timer |
+| R07 | F3 – Book or cancel | FR | BG3 | Case scope: appointment booking; one-booker rule is a project rule | Patient day-slot view → book action (occupied slots have no button) |
+| R08 | F3 – Book or cancel | NFR | BG3 | Case goal: self-service booking without calling | Patient day-slot view → booking/cancellation action; timer covers the single action only |
 | R09 | F3 – Book or cancel | FR | BG3 | Case scope: booking rules are left to UHC; one-per-week is a team decision | Patient day-slot view → weekly booking check (three seeded days only) |
 | R10 | F4 – Own booking info | FR | BG4 | Case identifies patient data; confidentiality goal | My information/profile view |
 | R11 | F4 – Own booking info | C | BG4 | Case constraint: identifiable health-related data | Patient day-slot/profile views hide other patients' details (UI only) |
 | R12 | F4 – Own booking info | C | BG4 | Case constraint: identifiable health-related data | Staff dashboard displays name and slot only (UI only) |
-| R13 | F5 – Login by role | NFR | BG3, BG4 | Case constraint: patients use existing university accounts; login enables self-service and protected access | Sign-in → OTP → role home screen (mock accounts; local timer) |
+| R13 | F5 – Login by role | NFR | BG3, BG4 | Case constraint: patients use existing university accounts; login enables self-service and protected access | Sign-in → OTP → role home screen (mock accounts; timer starts when the password is accepted) |
 | R14 | F5 – Login by role | FR | BG4 | Case confidentiality goal; account-lock policy is a project decision | Sign-in → locked / contact IT screen |
 | R15 | F5 – Login by role | FR | BG4 | Case constraint: university-account login and confidentiality | Sign-in → mock OTP email panel and OTP entry |
 
@@ -367,7 +367,7 @@ flowchart TD
 
 ## Appendix C: To Be Determined List
 
-The supplied case study resolves the business goals, stakeholder identities, broad scope, and the requirement to use existing university accounts. The following matters are not specified by the supplied case pages or cannot be verified without a team decision.
+The case study gives us the business goals, the stakeholders, the broad scope and the rule that existing university accounts must be used. The points below are either not covered by it or still need a team decision.
 
 | ID | Open item | Owner / next action |
 |---|---|---|
@@ -381,5 +381,18 @@ The supplied case study resolves the business goals, stakeholder identities, bro
 
 ### Prototype limitations to disclose
 
-The supplied prototype is a front-end demonstration. It uses mock accounts and in-memory browser state. University authentication, OTP email delivery, external email/SMS delivery, and MediDesk integration are simulated or absent. The 15-minute reminder is manually triggered rather than automatically scheduled. The prototype demonstrates a reception staff account but has no separate clinician account or clinician-specific schedule. Dashboard changes are limited to the same browser's local state and are not synchronized across users or sessions. Booking prevents an already occupied slot from being booked in the demonstration, but concurrent booking is not tested or guaranteed. The weekly booking limit is demonstrated using three seeded days. Privacy restrictions are demonstrated through the user interface only, without backend authorization. Login and booking timers measure individual actions rather than the complete user journeys. The prototype does not provide an appointment-rescheduling action.
+Our prototype is a front-end demo only. It uses mock accounts and keeps its data in the browser's memory.
 
+- University login, OTP emails, email/SMS delivery and MediDesk integration are either simulated or missing.
+- The 15-minute reminder is triggered by hand, not scheduled automatically.
+- There is a demo reception account, but no separate clinician account or clinician schedule.
+- Dashboard changes are only kept in the open page. They are not synced between tabs, browsers or users, and a reload resets them.
+- An occupied slot has no Book button, so the "slot no longer available" case cannot be shown. Concurrent booking is not tested or guaranteed.
+- After one booking, the other Book buttons are replaced by "One slot per week"; no refusal message naming the existing booking is shown.
+- The OTP does not expire after 5 minutes.
+- The rule for skipping the reminder on bookings made less than 15 minutes ahead is not implemented.
+- The booking status is not shown as its own field on the My information page.
+- The weekly booking limit is shown using three seeded days.
+- Privacy rules are only enforced in the user interface; there is no backend authorization.
+- The booking and cancellation timers measure single actions. The login timer starts when the password is accepted, not when the login screen opens.
+- There is no option to reschedule an appointment.
