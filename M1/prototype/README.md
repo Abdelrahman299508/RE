@@ -4,7 +4,7 @@
 
 ClinicBook is a front-end prototype of an online appointment booking system for the University Health Center (UHC).
 
-The prototype demonstrates the five features and fifteen requirements defined in the Milestone 1 Software Requirements Specification (SRS).
+The prototype demonstrates the five features and fifteen requirements defined in the Milestone 1 Software Requirements Specification (SRS, version 1.1).
 
 | Feature | Description | Requirements |
 |---|---|---|
@@ -14,7 +14,7 @@ The prototype demonstrates the five features and fifteen requirements defined in
 | F4 | Own booking information | R10, R11, R12 |
 | F5 | Log in based on role | R13, R14, R15 |
 
-This is a demonstration prototype, not a production system. It uses predefined demonstration accounts and in-memory browser state.
+This is a demonstration prototype, not a production system. It simulates the university account service, MediDesk and the notification channels. Booking data and the MediDesk stub are stored locally in the browser using `localStorage`; other application state is held in memory.
 
 ## 2. Project Structure
 
@@ -71,215 +71,92 @@ To stop the server, return to the terminal and press `Ctrl + C`.
 
 ## 4. Demonstration Accounts
 
-The prototype contains three predefined accounts.
-
 | User | Email | Role |
 |---|---|---|
-| Enrolled student | student@uhc.demo | Client |
-| University employee | employee@uhc.demo | Client |
-| Jana Novak | jana.novak@uhc.demo | Staff (reception demonstration) |
+| Enrolled student | student@uhc.demo | Patient |
+| University employee | employee@uhc.demo | Patient |
+| Jana Novak | jana.novak@uhc.demo | Reception staff |
+| Dr. Amira Hassan | amira.hassan@uhc.demo | General physician |
+| Omar Fahmy | omar.fahmy@uhc.demo | Nurse |
+| Dr. Lukas Weber | lukas.weber@uhc.demo | Psychologist |
 
-**Password for all accounts:**
-```text
-clinicbook
-```
+**Password for all accounts:** `clinicbook`
 
-### Login procedure
-
-1. Select a demonstration account or enter its email manually.
-2. Enter the common password.
-3. Select Continue.
-4. A simulated email containing a six-digit OTP will appear.
-5. Enter the displayed OTP.
-6. Select Confirm code.
-
-A new simulated OTP is generated for every successful password submission.
+Selecting an account on the sign-in page fills the form. "Continue to university sign-in" simulates the hand-over to the university account service.
 
 ## 5. Initial Demonstration Data
 
-The prototype automatically generates its demonstration schedule when the application starts.
+- Three days are generated: tomorrow, the day after, and the day one week after tomorrow (a different calendar week).
+- Four slots per day: 09:00 general physician, 10:00 nurse, 11:00 psychologist (counselling), 12:00 general physician.
+- The university employee already holds the 10:00 slot on the first day.
+- The 12:00 slot on the first day is already blocked in the MediDesk stub.
+- Data is kept in `localStorage`, so it survives a reload in the same browser. It is reset automatically when the generated days change. To reset by hand, clear the site's local storage.
 
-- Three consecutive days are displayed, starting from Monday of the current calendar week.
-- Four appointment times are generated per day: 09:00, 10:00, 11:00, and 12:00.
-- One existing booking is assigned to the university employee account at 10:00 on the first displayed day.
-- All other slots are initially free.
-- The demonstration data is stored in browser memory.
-
-The schedule is limited to three days and does not represent a complete production appointment calendar.
+Open two browser tabs on the same page to see changes appear in the other tab (R04). The prototype refreshes from storage every 5 seconds.
 
 ## 6. Requirement Demonstration Guide
 
 ### F1 – Send Notification
 
-**R01 – Fifteen-minute reminder**
+**R01 – Reminder BR3 before the appointment (24 h)**
+1. Sign in as a patient, book a slot on the third day, and open Notifications. A reminder is scheduled automatically (it fires only while the page is open).
+2. Open My bookings and select "Send reminder now (demo)" to see the reminder immediately.
+3. Book a slot on the first day: the banner states that no reminder is scheduled because the appointment is less than 24 h away (the error case of R01).
 
-1. Sign in using a client account.
-2. Open My information.
-3. Make sure the account has a booking.
-4. Select Receive the 15-minute message.
-5. Open Notifications to view the generated reminder.
+**R02 – Confirmation within 3 seconds**: book a slot and open Notifications; the measured time is shown.
 
-The reminder is manually triggered for demonstration purposes. It is not automatically scheduled.
+**R03 – Preferred channel**: in My bookings choose Email or In-app, then book. The confirmation and the reminder show that channel. SMS is not offered (fixed budget).
 
-**R02 – Booking notification within three seconds**
+### F2 – Dashboard
 
-1. Sign in as a client without an existing booking.
-2. Open Day slots.
-3. Select an available slot and book it.
-4. Open Notifications.
-5. Observe the booking confirmation and displayed timing.
+**R04 – Update without reload**: open two tabs, sign in as a patient in one and as reception in the other. Book or cancel in the first; the schedule in the second changes within 5 seconds without reload.
 
-The notification is recorded locally. No external notification provider is contacted.
+**R05 – Role-scoped views**: compare the patient Day slots view (state only, no names), the reception schedule (all clinicians, name and university ID) and the psychologist schedule (only the counselling slots).
 
-**R03 – Preferred notification channel**
+**R06 – MediDesk**
+1. As a patient, open the first day: the 12:00 slot is "Unavailable (MediDesk)" and has no Book button.
+2. As reception, open MediDesk link: each booking, change and cancellation appears in the log.
+3. Select "Simulate MediDesk outage". As a patient, booking or changing is refused with "temporarily unavailable". Cancelling works and is queued; reconnecting sends it.
 
-1. Open My information.
-2. Select Email, SMS, or In-app.
-3. Book an available slot.
-4. Open Notifications.
-5. Observe the selected channel displayed with the booking notification.
+### F3 – Book, Change, Cancel
 
-### F2 – Dashboard of Reserved and Empty Slots
+**R07 – Book, cancel, one booker, weekly limit**
+1. Sign in as `student@uhc.demo`, book a slot on the first day, then try a second slot on the first or second day: it is refused with a message naming your existing appointment. A slot on the third day (next week) can be booked.
+2. Cancel from My bookings; the slot is free again.
+3. Slots already booked have no Book button. A "slot no longer available" refusal appears if the slot was taken in another tab since the page last refreshed.
 
-**R04 – Dashboard update after cancellation**
+**R08 – Change appointment**: in My bookings select "Change appointment", then "Move here" on another free slot. The old slot is freed only after the new one is confirmed; a new confirmation is sent. A change that would break a rule is refused and the old appointment stays.
 
-1. Sign in as a client with an existing booking.
-2. Open My information.
-3. Select Cancel my slot.
-4. Observe the slot becoming free in the local application state.
-
-The prototype does not synchronize changes across separate browsers or users.
-
-**R05 – Staff schedule dashboard**
-
-1. Sign out of the client account.
-2. Sign in using `jana.novak@uhc.demo`.
-3. Open the Staff dashboard.
-4. Observe the appointment slots, their booking status, and the names of patients who booked them.
-
-The prototype demonstrates a reception staff account only. It does not include a separate clinician account or clinician-specific schedule.
-
-**R06 – Patient view of available slots**
-
-1. Sign in using either client account.
-2. Open Day slots.
-3. Select the displayed days.
-4. Observe the booked and free slots.
-
-The patient can see whether a slot is booked but cannot see another patient's name.
-
-### F3 – Book or Cancel a Slot
-
-**R07 – Prevent double booking**
-
-1. Sign in as a client.
-2. Open Day slots.
-3. Locate an already booked slot.
-4. Attempt to book an available slot if necessary, then attempt to book an occupied slot.
-
-The application refuses booking an occupied slot. Concurrent booking between separate users is not tested or guaranteed.
-
-**R08 – Booking and cancellation within two minutes**
-
-1. Sign in as a client.
-2. Open Day slots.
-3. Book an available slot.
-4. Observe the displayed action timing.
-5. Open My information and cancel the booking.
-6. Observe the cancellation confirmation and timing.
-
-The prototype measures the individual booking and cancellation actions, not the complete user journey from opening the page.
-
-**R09 – One booking per calendar week**
-
-1. Sign in as a client without an existing booking.
-2. Book one available slot.
-3. Attempt to book another available slot.
-4. Observe that the second booking is refused.
-5. Open My information and cancel the existing booking.
-6. Return to Day slots and attempt another booking.
-
-The prototype demonstrates the one-booking-per-week rule using its three seeded days.
+**R09 – Late cancellation and no-show**
+1. Cancel or change an appointment on the first day (less than 12 h away from the current time, or any time if the demo runs late in the day): the status in My bookings reads "Late cancellation".
+2. As reception or the assigned clinician, select "Mark no-show" on a booked slot; the patient's My bookings shows "No-show". A clinician cannot mark another clinician's slot.
 
 ### F4 – Own Booking Information
 
-**R10 – View personal information**
-
-1. Sign in as a client.
-2. Open My information.
-3. Observe the displayed name, role, email, university ID, and booking information.
-
-**R11 – Patient data privacy**
-
-1. Sign in as a client.
-2. Open Day slots.
-3. Observe that other patients' names are not displayed.
-4. Open My information and inspect the displayed personal information.
-
-Privacy is demonstrated at the interface level only. There is no backend authorization or direct-request security implementation.
-
-**R12 – Limited staff information**
-
-1. Sign in using `jana.novak@uhc.demo`.
-2. Open the Staff dashboard.
-3. Inspect the booking table.
-
-The dashboard displays the appointment slot, booking status, and patient name. It does not display the patient's email or university ID.
+**R10**: My bookings shows name, university ID, email, channel and every appointment with its status.
+**R11**: the patient views never show another patient's name or ID.
+**R12**: staff schedules show only name, university ID and slot. Reception does not see the appointment type.
 
 ### F5 – Log In Based on Role
 
-**R13 – Login within two minutes**
+**R13 – University account login**: sign in with a demonstration account; a wrong email or password shows the rejection message and the "Contact the IT department" panel. ClinicBook never stores the password (the demo password is a constant used by the simulated service).
 
-1. Sign out if already logged in.
-2. Select a demonstration account.
-3. Enter the correct password.
-4. Enter the simulated OTP.
-5. Observe the login timing displayed after authentication.
+**R14 – Role-based access**: each role gets its own navigation (patients: Day slots, My bookings, Notifications; reception: Schedule, MediDesk link; clinicians: Schedule). Actions and views are checked against the role table in `app.js`.
 
-The timer measures the period from successful password submission to OTP confirmation, rather than the complete login journey from initially opening the login screen.
-
-**R14 – Lock after five incorrect attempts**
-
-1. Return to the sign-in page.
-2. Enter an account email.
-3. Enter an incorrect password.
-4. Repeat until five consecutive incorrect attempts have been made.
-5. Observe the Contact the IT department screen.
-
-The Return to sign-in button is provided only for demonstration purposes. It simulates an unlock and does not represent an actual IT authorization process.
-
-**R15 – One-time password authentication**
-
-1. Enter valid demonstration credentials.
-2. Select Continue.
-3. Observe the simulated email panel containing the generated OTP.
-4. Enter the displayed code.
-5. Select Confirm code to complete authentication.
-
-The OTP is generated and displayed locally. No actual email is sent.
+**R15 – Automatic log-out**: select "Simulate idle time". The real timer is 15 minutes without clicks or typing.
 
 ## 7. Important Prototype Limitations
 
-The following limitations apply to the current implementation:
-
-1. **Authentication:** The application uses predefined mock accounts and does not connect to the university authentication service.
-2. **OTP delivery:** OTP messages are simulated in the browser; no actual email is sent.
-3. **Notifications:** Booking notifications are local records. Email and SMS providers are not integrated.
-4. **Reminders:** The fifteen-minute reminder is manually triggered rather than automatically scheduled.
-5. **Data persistence:** Application data is stored in browser memory. It is not saved in a database and resets when the application is restarted.
-6. **Dashboard synchronization:** Updates are local to the current browser session and are not synchronized across separate users or browsers.
-7. **Concurrent booking:** The prototype checks whether a slot is occupied but does not guarantee safe concurrent booking.
-8. **Schedule:** Only three days and four appointment times per day are generated.
-9. **Privacy:** Patient and staff data restrictions are demonstrated through the user interface only; backend access control is not implemented.
-10. **Timing:** The displayed timers measure individual actions rather than complete user journeys.
-11. **Staff roles:** Only a reception demonstration account is provided. A separate clinician account and clinician-specific schedule are not implemented.
-12. **Rescheduling:** There is no dedicated appointment-rescheduling function.
-13. **MediDesk:** No actual MediDesk integration is implemented.
-
-These limitations distinguish the current prototype from the complete ClinicBook system described in the SRS.
+1. **Simulated services:** the university account service, MediDesk and the email/in-app channels are simulated; nothing is sent anywhere.
+2. **Front-end only:** role checks (R14), privacy limits (R05, R11, R12) and no-show permissions run in the browser; there is no backend authorization.
+3. **No shared database:** data lives in `localStorage` of one browser. Tabs refresh within 5 seconds; browsers and users are not synchronized, so two real users booking the same slot at once cannot be shown.
+4. **MediDesk:** a blocked slot and an outage with queued cancellations are simulated. Conflicts that arise in MediDesk after a booking (R06 c) are not.
+5. **Reminders:** scheduled while the page is open; the demo button sends one immediately.
+6. **No-show timing:** the demo allows marking a no-show on future slots (`DEMO_SKIP_START_CHECK` in `app.js`); the SRS requires "after the start".
+7. **Idle time:** shortened with a button for the demo.
+8. **Schedule:** three seeded days, four slots per day. Business-rule values (12 h, 24 h, 15 min) are drafts from SRS 5.5.
 
 ## 8. Final Notes
 
 - Use the demonstration accounts and password provided in Section 4.
-- Follow the requirement demonstration guide to inspect the implemented scenarios.
-- The application is intended for Milestone 1 evaluation and does not represent a production-ready healthcare system.
+- The application is intended for Milestone 1 evaluation and is not a production-ready healthcare system.
