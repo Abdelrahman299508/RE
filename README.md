@@ -1,50 +1,142 @@
-# ClinicBook prototype
+# ClinicBook – University Health Center Appointment Booking System
 
-Online appointment booking for the University Health Center.
+**Course:** INCS508 – Requirements Engineering  
+**Institution:** German International University (GIU)  
+**Milestone:** 1  
+**Submission branch:** `Itr1`  
+**Project version:** 1.0
 
-This folder’s prototype demonstrates **R01–R15** from `ClinicBook – Requirements R01–R15.xlsx`. The SRS is the other team members’ deliverable.
+ClinicBook is a proposed online appointment booking system for the University Health Center (UHC). It is intended to reduce reception workload, make appointment booking easier for students and university employees, reduce missed appointments, and protect patient confidentiality.
 
-## Prototype author
+This repository contains the Milestone 1 Software Requirements Specification (SRS) and the front-end prototype used to demonstrate the requirements.
 
-| Full name | Student ID | GitHub username |
-| --- | --- | --- |
-| Abdelrahman Hamdy | 10005705 | Abdelrahman299508 |
-| Abdallah Mahmoud | 16005009 | AbdallahMahmoud2006|
-## Run
+## 1. Business Goals
 
-Open `M1/prototype/index.html` in Chrome, Edge, Firefox, or Safari. No install.
+The project addresses four business goals:
 
-If the browser blocks a local script, run this in `M1/prototype`:
+- **BG1 – Reduce reception workload:** Reduce the time reception staff spend handling appointment bookings by phone.
+- **BG2 – Reduce missed appointments:** Notify patients about their appointments and remind them before their sessions.
+- **BG3 – Enable self-service booking:** Allow patients to find and book suitable appointments without calling reception.
+- **BG4 – Protect patient confidentiality:** Ensure patient information is only visible to users who are permitted to access it.
+
+## 2. System Features and Requirements
+
+The SRS defines exactly five features and fifteen uniquely identified requirements.
+
+| Feature | Description | Requirements |
+|---|---|---|
+| F1 | Send notification | R01, R02, R03 |
+| F2 | Dashboard of reserved and empty slots | R04, R05, R06 |
+| F3 | Book or cancel a slot | R07, R08, R09 |
+| F4 | Own booking information | R10, R11, R12 |
+| F5 | Log in based on role | R13, R14, R15 |
+
+Requirement types used in the SRS are **FR** (functional requirement), **NFR** (non-functional requirement), and **C** (constraint). Requirement fit criteria and traceability are documented in `M1/SRS.md`.
+
+## 3. Repository Contents
+
+```text
+RE/
+├── README.md
+├── AI-USE.md
+└── M1/
+    ├── SRS.md
+    └── prototype/
+        ├── README.md
+        ├── index.html
+        ├── app.js
+        └── styles.css
+```
+
+| Path | Purpose |
+|---|---|
+| `M1/SRS.md` | Software Requirements Specification, including system context, interfaces, features, requirements, fit criteria, traceability, analysis models, and TBD items. |
+| `M1/prototype/` | Front-end prototype demonstrating selected scenarios for R01–R15. |
+| `M1/prototype/README.md` | Prototype setup instructions, demonstration accounts, requirement-by-requirement demonstration guide, and known limitations. |
+| `AI-USE.md` | Project AI usage declaration. |
+
+The repository structure above describes the expected Milestone 1 layout. Ensure that every listed file is present in the submitted branch.
+
+## 4. Running the Prototype
+
+The prototype is a static web application. It does not require package installation or a build step.
+
+1. Open the `M1/prototype/` folder.
+2. Open `index.html` in a modern browser.
+
+If the browser does not load the application correctly when opened directly, start a local HTTP server from inside `M1/prototype/`.
+
+**Windows:**
+
+```bash
+py -m http.server 8765
+```
+
+**Linux / macOS:**
 
 ```bash
 python3 -m http.server 8765
 ```
 
-Then open `http://127.0.0.1:8765/`.
+Then visit:
 
-## Demonstration accounts
+`http://127.0.0.1:8765/`
 
-Password for every account: `clinicbook`
+Stop the server with `Ctrl+C`.
 
-| Member | Role | Email |
-| --- | --- | --- |
-| Enrolled student | Client | student@uhc.demo |
-| University employee | Client | employee@uhc.demo |
-| Ms. Jana Novak | Staff | jana.novak@uhc.demo |
+For the demonstration credentials, seeded schedule, and exact steps for demonstrating each requirement, read [`M1/prototype/README.md`](M1/prototype/README.md).
 
-The university employee already holds one slot this week, so the one-slot limit and a booked slot are visible immediately. Email codes and the 15-minute message are simulated on screen.
+## 5. Prototype Scope and Known Limitations
 
-## Demonstration script
+The prototype is a front-end demonstration. It does not implement all production integrations or guarantees described by the intended system requirements.
 
-| Step | Do this | Requirement |
-| --- | --- | --- |
-| 1 | Choose Enrolled student. Enter a wrong password five times. | R14. A screen appears: contact the IT department (Mr. Felix Wagner). |
-| 2 | Return to sign-in. Fill the demo password, continue, and enter the code shown in the email. | R15. A code is required. R13. The banner shows the sign-in time against a 2-minute limit. |
-| 3 | On Day slots, look at today. | R06. Free and booked slots are both listed. The 10:00 slot is booked and does not name the employee (R11, R07). |
-| 4 | Book a free slot. | R08. The banner shows the time against 2 minutes. R02. The notification is under 3 seconds. R03. It uses the preferred channel (Email for the student). R07. That slot is now booked. |
-| 5 | Open Day slots and try another day. | R09. The other free slots say “One slot per week”. |
-| 6 | Open My information. | R10. Name, role, email, university ID, and the booking. Change the channel to SMS. |
-| 7 | Press “Receive the 15-minute message”. | R01. The message is only for that client’s own session, on the preferred channel. |
-| 8 | Sign out. Sign in as the university employee (password, then a new email code). Open My information, then Day slots. | R15 again. R11. The employee’s page has their own details only. The student’s slot is “Booked” with no name. R09. The employee already has one slot, so they cannot book a second. |
-| 9 | Cancel the employee’s slot. | R04. The dashboard marks it free and shows an update time under 3 seconds. R08. Cancelling is inside 2 minutes. |
-| 10 | Sign out. Sign in as Ms. Jana Novak. | R05. The dashboard lists every slot and the client name. R12. The columns are only slot, status, and client name. Sign out and sign in again to see that a new email code is required (R15). |
+In particular:
+
+- It uses predefined demonstration accounts rather than university authentication.
+- OTP messages are displayed in a simulated email panel; no actual email is sent.
+- Booking notifications are local records; external email and SMS providers are not integrated.
+- The fifteen-minute reminder is manually triggered rather than automatically scheduled.
+- Application data is held in browser memory and is not persisted in a database.
+- Dashboard changes are not synchronized across separate browsers or users.
+- Concurrent booking is not tested or guaranteed.
+- The schedule contains three seeded days with four appointment times per day.
+- Privacy restrictions are demonstrated in the interface only; backend authorization is not implemented.
+- Timing displays measure individual actions rather than complete user journeys.
+- The prototype has a reception demonstration account but no separate clinician account or clinician-specific schedule.
+- Appointment rescheduling is not implemented.
+- MediDesk integration is not implemented.
+
+These limitations are disclosed in the SRS traceability table and prototype documentation. The prototype should be evaluated as a demonstration of selected interface behavior, not as a production-ready healthcare application.
+
+## 6. Project Team
+
+The team members and student IDs recorded in the SRS are:
+
+| Team member | Student ID |
+|---|---:|
+| Abdallah Mahmoud | 16005009 |
+| Mahmoud Mohamed Sayed | 16008447 |
+| Steven Elias | 7002846 |
+| Aly Sadek | 10000486 |
+| Abdelrahman Hamdy | 10005705 |
+
+GitHub contribution history should be used to verify each member's repository contributions. The prototype author information currently supplied for the prototype identifies:
+
+| Prototype author | Student ID | GitHub username |
+|---|---:|---|
+| Abdelrahman Hamdy | 10005705 | `Abdelrahman299508` |
+| Abdallah Mahmoud | 16005009 | `AbdallahMahmoud2006` |
+
+## 7. Submission Notes
+
+- The submission branch for Milestone 1 is `Itr1`.
+- Confirm that the latest `M1/SRS.md`, both README files, prototype source files, and `AI-USE.md` are committed and pushed to that branch.
+- Confirm that the submitted SRS and prototype documentation describe the same prototype version.
+- Confirm that each team member has made the contribution required by the course instructions.
+- Review the repository on GitHub after pushing; do not rely only on the local working copy.
+
+---
+
+**Project:** ClinicBook – University Health Center Appointment Booking System  
+**Course:** INCS508 – Requirements Engineering  
+**Milestone:** 1
