@@ -268,11 +268,11 @@ Users log in with their university account and a one-time password; the role (pa
 **R13 (NFR – usability/performance)** – A member shall be able to log in, from opening the login screen until the home screen appears (including OTP entry), within 2 minutes.
 - *Fit criterion:* in a test with at least 5 users, every login completes in ≤ 2 min. *Source:* ease of use.
 
-**R14 (FR)** – After 5 consecutive wrong log-in attempts, the system shall display a screen telling the user to contact the IT department and shall not accept further attempts from that account until the lock is lifted by IT (rule for lifting: TBD-8).
+**R14 (FR)** – After 5 consecutive wrong log-in attempts, the system shall display a screen telling the user to contact the IT department and shall not accept further attempts from that account until the lock is lifted by IT (rule for lifting: TBD-5).
 - *Fit criterion:* the 5th wrong attempt triggers the screen; a 6th attempt with correct credentials is not accepted; a successful login before the 5th failure resets the counter. *Source:* login security.
 
 **R15 (FR)** – At every log-in attempt, the system shall send the member a one-time password (OTP) by email and shall grant access only after the correct OTP is entered.
-- *Fit criterion:* each login sends a new OTP; a wrong or expired OTP (validity 5 min, TBD-9) is refused; an OTP is accepted only once. *Source:* health-data protection; identity confirmation.
+- *Fit criterion:* each login sends a new OTP; a wrong or expired OTP (validity 5 min, TBD-6) is refused; an OTP is accepted only once. *Source:* health-data protection; identity confirmation.
 - *Typed FR* because it is an observable system behaviour with a clear test.
 
 ---
@@ -297,12 +297,12 @@ Usability: R08, R13 (2-minute tasks). Preference where in conflict: ease of use 
 - One slot has at most one booker (R07).
 - A patient may book one slot per calendar week (R09).
 - Staff see names and slots only; patients see their own data only (R12, R11).
-- Cancellation deadlines, no-show handling and appointment types: decided by UHC, TBD-4.
+- Cancellation deadlines, no-show handling and appointment types: decided by UHC, TBD-3.
 
 ---
 
 ## 6. Other Requirements
-None beyond those above. Internationalization (German/English) is TBD-5.
+None beyond those above. Internationalization (German/English) and expected usage volumes are TBD-4.
 
 ---
 
@@ -314,7 +314,7 @@ None beyond those above. Internationalization (German/English) is TBD-5.
 | R02 | F1 – Send notification | NFR | BG2 | Case problem statement: missed appointments | Booking confirmation → local notification record / Notifications inbox (simulated) |
 | R03 | F1 – Send notification | FR | BG2 | Case scope: appointment reminders; channel choice is not specified by case | My bookings/profile → notification channel selector |
 | R04 | F2 – Dashboard | NFR | BG1, BG3 | Case problem statement: phone congestion and reception workload; current availability supports self-service | Staff dashboard after cancellation (same-browser local state only) |
-| R05 | F2 – Dashboard | FR | BG1 | Case scope: reception and clinician schedule views | Staff dashboard (reception view; no clinician account in prototype) |
+| R05 | F2 – Dashboard | FR | BG1 | Case scope: reception and clinician schedule views | Staff dashboard (reception demonstration only; no separate clinician account or clinician-specific schedule) |
 | R06 | F2 – Dashboard | FR | BG3 | Case scope: patients view available slots and book without calling | Patient day-slot view |
 | R07 | F3 – Book or cancel | FR | BG3 | Case scope: appointment booking; one-booker rule is a project rule | Patient day-slot view → book action |
 | R08 | F3 – Book or cancel | NFR | BG3 | Case goal: self-service booking without calling | Patient day-slot view → booking/cancellation action and local timer |
@@ -381,5 +381,5 @@ The supplied case study resolves the business goals, stakeholder identities, bro
 
 ### Prototype limitations to disclose
 
-The supplied prototype is a front-end demonstration. It uses mock accounts and in-memory browser state. University authentication, OTP email delivery, external email/SMS delivery, and MediDesk integration are simulated or absent. The reminder is manually triggered rather than automatically scheduled. The prototype has a reception view but no separate clinician account, and it does not provide an appointment-rescheduling action. These limitations are recorded in the traceability table and prototype review; they must not be described as implemented production integrations.
+The supplied prototype is a front-end demonstration. It uses mock accounts and in-memory browser state. University authentication, OTP email delivery, external email/SMS delivery, and MediDesk integration are simulated or absent. The 15-minute reminder is manually triggered rather than automatically scheduled. The prototype demonstrates a reception staff account but has no separate clinician account or clinician-specific schedule. Dashboard changes are limited to the same browser's local state and are not synchronized across users or sessions. Booking prevents an already occupied slot from being booked in the demonstration, but concurrent booking is not tested or guaranteed. The weekly booking limit is demonstrated using three seeded days. Privacy restrictions are demonstrated through the user interface only, without backend authorization. Login and booking timers measure individual actions rather than the complete user journeys. The prototype does not provide an appointment-rescheduling action.
 
