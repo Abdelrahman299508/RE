@@ -82,13 +82,13 @@ flowchart LR
 ```
 
 ### 2.2 Product Functions
-| Feature | Summary | Requirements |
-|---|---|---|
-| F1 – Send notification | Booking confirmation and reminder via the patient's preferred channel | R01, R02, R03 |
-| F2 – Dashboard of reserved and empty slots | Live view of booked/free slots for patients and staff | R04, R05, R06 |
-| F3 – Book or cancel a slot | Self-service booking and cancellation with one-booker and weekly limit rules; appointment changing requires team clarification | R07, R08, R09 |
-| F4 – Own booking information | Patients see only their own data; staff see minimal data | R10, R11, R12 |
-| F5 – Log in based on role | Role-based login with OTP and lock-out help screen | R13, R14, R15 |
+| Feature | Summary | Business goals | Requirements |
+|---|---|---|---|
+| F1 – Send notification | Booking confirmation and reminder via the patient's preferred channel | BG2 – reduce missed appointments | R01, R02, R03 |
+| F2 – Dashboard of reserved and empty slots | Live view of booked/free slots for patients and staff | BG1 – reduce reception phone-booking time; BG3 – enable booking without calling | R04, R05, R06 |
+| F3 – Book or cancel a slot | Self-service booking and cancellation with one-booker and weekly limit rules; appointment changing requires team clarification | BG1 – reduce reception phone-booking time; BG3 – enable booking without calling | R07, R08, R09 |
+| F4 – Own booking information | Patients see only their own data; staff see minimal data | BG4 – protect patient confidentiality | R10, R11, R12 |
+| F5 – Log in based on role | Role-based login with OTP and lock-out help screen | BG4 – protect patient confidentiality | R13, R14, R15 |
 
 **Scope-to-requirement gap:** The case study includes changing appointments in addition to booking and cancelling. The supplied R01–R15 workbook does not define a separate change-appointment requirement, and the current prototype has no dedicated rescheduling flow. The team must decide whether changing means cancelling and booking another slot, or whether an existing requirement should be revised to include an explicit rescheduling acceptance criterion. This gap must be resolved before claiming full case-scope coverage.
 
@@ -308,23 +308,23 @@ None beyond those above. Internationalization (German/English) is TBD-5.
 
 ## 7. Traceability Table
 
-| Req | Feature | Type | Case source (confirm against case) | Prototype location |
-|---|---|---|---|---|
-| R01 | F1 – Send notification | FR | Case problem statement: missed appointments; BG2 | My bookings/profile → manual reminder control (simulated; not automatic) |
-| R02 | F1 – Send notification | NFR | Case problem statement: missed appointments; BG2 | Booking confirmation → local notification record / Notifications inbox (simulated) |
-| R03 | F1 – Send notification | FR | Case scope: appointment reminders; channel choice is not specified by case | My bookings/profile → notification channel selector |
-| R04 | F2 – Dashboard | NFR | Case problem statement: phone congestion and reception workload; BG1 | Staff dashboard after cancellation (same-browser local state only) |
-| R05 | F2 – Dashboard | FR | Case scope: reception and clinician schedule views; BG1 | Staff dashboard (reception view; no clinician account in prototype) |
-| R06 | F2 – Dashboard | FR | Case scope: patients view available slots and book without calling; BG3 | Patient day-slot view |
-| R07 | F3 – Book or cancel | FR | Case scope: appointment booking; one-booker rule is a project rule | Patient day-slot view → book action |
-| R08 | F3 – Book or cancel | NFR | Case goal BG3: self-service booking without calling | Patient day-slot view → booking/cancellation action and local timer |
-| R09 | F3 – Book or cancel | FR | Case scope: booking rules are left to UHC; one-per-week is a team decision | Patient day-slot view → weekly booking check (three seeded days only) |
-| R10 | F4 – Own booking info | FR | BG4: protect patient confidentiality; case identifies patient data | My information/profile view |
-| R11 | F4 – Own booking info | C | Case constraint: identifiable health-related data; BG4 | Patient day-slot/profile views hide other patients' details (UI only) |
-| R12 | F4 – Own booking info | C | Case constraint: identifiable health-related data; BG4 | Staff dashboard displays name and slot only (UI only) |
-| R13 | F5 – Login by role | NFR | Case constraint: patients use existing university accounts | Sign-in → OTP → role home screen (mock accounts; local timer) |
-| R14 | F5 – Login by role | FR | BG4 confidentiality; account-lock policy is a project decision | Sign-in → locked / contact IT screen |
-| R15 | F5 – Login by role | FR | Case constraint: university-account login; BG4 confidentiality | Sign-in → mock OTP email panel and OTP entry |
+| Req | Feature | Type | Business goal | Case source (confirm against case) | Prototype location |
+|---|---|---|---|---|---|
+| R01 | F1 – Send notification | FR | BG2 | Case problem statement: missed appointments | My bookings/profile → manual reminder control (simulated; not automatic) |
+| R02 | F1 – Send notification | NFR | BG2 | Case problem statement: missed appointments | Booking confirmation → local notification record / Notifications inbox (simulated) |
+| R03 | F1 – Send notification | FR | BG2 | Case scope: appointment reminders; channel choice is not specified by case | My bookings/profile → notification channel selector |
+| R04 | F2 – Dashboard | NFR | BG1, BG3 | Case problem statement: phone congestion and reception workload; current availability supports self-service | Staff dashboard after cancellation (same-browser local state only) |
+| R05 | F2 – Dashboard | FR | BG1 | Case scope: reception and clinician schedule views | Staff dashboard (reception view; no clinician account in prototype) |
+| R06 | F2 – Dashboard | FR | BG3 | Case scope: patients view available slots and book without calling | Patient day-slot view |
+| R07 | F3 – Book or cancel | FR | BG3 | Case scope: appointment booking; one-booker rule is a project rule | Patient day-slot view → book action |
+| R08 | F3 – Book or cancel | NFR | BG3 | Case goal: self-service booking without calling | Patient day-slot view → booking/cancellation action and local timer |
+| R09 | F3 – Book or cancel | FR | BG3 | Case scope: booking rules are left to UHC; one-per-week is a team decision | Patient day-slot view → weekly booking check (three seeded days only) |
+| R10 | F4 – Own booking info | FR | BG4 | Case identifies patient data; confidentiality goal | My information/profile view |
+| R11 | F4 – Own booking info | C | BG4 | Case constraint: identifiable health-related data | Patient day-slot/profile views hide other patients' details (UI only) |
+| R12 | F4 – Own booking info | C | BG4 | Case constraint: identifiable health-related data | Staff dashboard displays name and slot only (UI only) |
+| R13 | F5 – Login by role | NFR | BG3, BG4 | Case constraint: patients use existing university accounts; login enables self-service and protected access | Sign-in → OTP → role home screen (mock accounts; local timer) |
+| R14 | F5 – Login by role | FR | BG4 | Case confidentiality goal; account-lock policy is a project decision | Sign-in → locked / contact IT screen |
+| R15 | F5 – Login by role | FR | BG4 | Case constraint: university-account login and confidentiality | Sign-in → mock OTP email panel and OTP entry |
 
 ---
 

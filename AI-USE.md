@@ -17,3 +17,11 @@ Course milestone rule: keep a complete log of AI use, in particular for prototyp
 - F5: client and staff sign in with a password, then an email code every time; the sign-in is timed against 2 minutes; five wrong passwords open a screen that says to contact university IT.
 
 **Left for the other members.** The SRS text, the classification notes in the spreadsheet (“pick NFR or C”, “define the notification channels”, “consider swapping one F5 requirement”), team names, and the GitHub submission.
+
+## 30 November 2026 — Copilot assistant
+
+**Asked for.** Add features F1–F5 linked to business goals, include requirements R01–R15 under their features, check the feature and requirement links, and record this AI use.
+
+**What was checked and changed.** Reviewed the existing SRS feature list and all fifteen requirement traceability rows. Made feature-to-business-goal links explicit in the Product Functions table and added a business-goal link for every requirement in the Traceability Table. The existing requirement statements, IDs, types, and fit criteria were retained.
+
+**Limitations.** The requirement spreadsheet was not present in the repository, so the check verifies internal consistency against the existing SRS and its stated BG1–BG4 definitions; it does not independently validate the requirements against the spreadsheet or case-study source.
