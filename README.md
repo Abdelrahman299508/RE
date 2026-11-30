@@ -9,7 +9,7 @@ This folder’s prototype demonstrates **R01–R15** from `ClinicBook – Requir
 | Full name | Student ID | GitHub username |
 | --- | --- | --- |
 | Abdelrahman Hamdy | 10005705 | Abdelrahman299508 |
-
+| Abdallah Mahmoud | 16005009 | AbdallahMahmoud2006|
 ## Run
 
 Open `M1/prototype/index.html` in Chrome, Edge, Firefox, or Safari. No install.
