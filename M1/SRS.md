@@ -392,6 +392,8 @@ Our prototype is a front-end demo only. It uses mock accounts and keeps its data
 - The OTP does not expire after 5 minutes.
 - The rule for skipping the reminder on bookings made less than 15 minutes ahead is not implemented.
 - The booking status is not shown as its own field on the My information page.
+- The account lock is held only in the open page. Reloading removes it, and the demo "Return to sign-in" button unlocks without IT.
+- The selected channel (email, SMS or in-app) is only shown as a label on a local notification record. Nothing is sent through any of the three.
 - The weekly booking limit is shown using three seeded days.
 - Privacy rules are only enforced in the user interface; there is no backend authorization.
 - The booking and cancellation timers measure single actions. The login timer starts when the password is accepted, not when the login screen opens.
