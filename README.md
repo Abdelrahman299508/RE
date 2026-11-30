@@ -4,7 +4,7 @@
 **Institution:** German International University (GIU)  
 **Milestone:** 1  
 **Submission branch:** `Itr1`  
-**Project version:** 1.0
+**Project version:** 1.1
 
 ClinicBook is a proposed online appointment booking system for the University Health Center (UHC). It is intended to reduce reception workload, make appointment booking easier for students and university employees, reduce missed appointments, and protect patient confidentiality.
 
@@ -50,7 +50,7 @@ RE/
 
 | Path | Purpose |
 |---|---|
-| `M1/SRS.md` | Software Requirements Specification, including system context, interfaces, features, requirements, fit criteria, traceability, analysis models, and TBD items. |
+| `M1/SRS.md` | Software Requirements Specification, including system context, interfaces, features, requirements, fit criteria, traceability (Appendix D), analysis models, and TBD items. |
 | `M1/prototype/` | Front-end prototype demonstrating selected scenarios for R01–R15. |
 | `M1/prototype/README.md` | Prototype setup instructions, demonstration accounts, requirement-by-requirement demonstration guide, and known limitations. |
 | `AI-USE.md` | Project AI usage declaration. |
@@ -92,21 +92,15 @@ The prototype is a front-end demonstration. It does not implement all production
 
 In particular:
 
-- It uses predefined demonstration accounts rather than university authentication.
-- OTP messages are displayed in a simulated email panel; no actual email is sent.
-- Booking notifications are local records; external email and SMS providers are not integrated.
-- The fifteen-minute reminder is manually triggered rather than automatically scheduled.
-- Application data is held in browser memory and is not persisted in a database.
-- Dashboard changes are not synchronized across separate browsers or users.
-- Concurrent booking is not tested or guaranteed.
-- The schedule contains three seeded days with four appointment times per day.
-- Privacy restrictions are demonstrated in the interface only; backend authorization is not implemented.
-- Timing displays measure individual actions rather than complete user journeys.
-- The prototype has a reception demonstration account but no separate clinician account or clinician-specific schedule.
-- Appointment rescheduling is not implemented.
-- MediDesk integration is not implemented.
+- The university account service, MediDesk and the email/in-app channels are simulated; nothing is sent to a real service.
+- Role checks, privacy limits and no-show permissions run in the front-end code only; backend authorization is not implemented.
+- Data is saved in browser `localStorage`; tabs of the same browser refresh within 5 seconds, but browsers and users are not synchronized, so concurrent booking by real users cannot be shown.
+- Only a blocked slot and an outage with queued cancellations are simulated for MediDesk; conflicts arising in MediDesk after a booking are not.
+- Reminders are scheduled while the page is open; a manual trigger is also available.
+- The no-show button skips the "after the start" check and the idle log-out is shortened by a button, for demonstration.
+- The schedule contains three seeded days with four slots per day.
 
-These limitations are disclosed in the SRS traceability table and prototype documentation. The prototype should be evaluated as a demonstration of selected interface behavior, not as a production-ready healthcare application.
+These limitations are disclosed in the SRS (Appendix C) and the prototype documentation. The prototype should be evaluated as a demonstration of selected interface behavior, not as a production-ready healthcare application.
 
 ## 6. Project Team
 
@@ -126,7 +120,9 @@ GitHub contribution history should be used to verify each member's repository co
 |---|---:|---|
 | Abdelrahman Hamdy | 10005705 | `Abdelrahman299508` |
 | Abdallah Mahmoud | 16005009 | `AbdallahMahmoud2006` |
-
+| Steven Elias | 7002846 | `stevenraouf`|
+| Aly Sadek | 10000486 | `AlyHady16` |
+| Mahmoud Mohamed Sayed | 16008447 | `m5645m` |
 ## 7. Submission Notes
 
 - The submission branch for Milestone 1 is `Itr1`.
