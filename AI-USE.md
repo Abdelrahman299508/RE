@@ -35,3 +35,4 @@ Course milestone rule: keep a complete log of AI use, in particular for prototyp
 **What was produced.** A corrected prototype README covering reminder scheduling, booking persistence and same-browser tab synchronization, login timer start point, and five-minute OTP expiry. The root README limitations were also aligned with the prototype behavior. ChatGPT identified SRS statements that do not match the prototype; no SRS text was edited in this final correction pass.
 
 **How it was verified.** The prototype descriptions were compared with the JavaScript implementation. The team must add any other AI interactions not listed here and ensure this log is a complete and accurate record. This entry does not replace disclosure to the instructor about any AI assistance involving SRS work.
+
